@@ -1,16 +1,9 @@
 import model.*;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 public class ControllerTest {
@@ -215,8 +208,8 @@ public class ControllerTest {
         int initialBarcelonaPos = findTeamPosition(initialRanking, "Barcelona");
         int initialManchesterCityPos = findTeamPosition(initialRanking, "Manchester City");
 
-        assertTrue("", initialBarcelonaPos != -1);
-        assertTrue("", initialManchesterCityPos != -1);
+        assertTrue(initialBarcelonaPos != -1);
+        assertTrue(initialManchesterCityPos != -1);
 
         Team barcelona = controller.searchTeam("Barcelona");
         Team manchesterCity = controller.searchTeam("Manchester City");
@@ -226,11 +219,9 @@ public class ControllerTest {
         int updatedBarcelonaPos = findTeamPosition(updatedRanking, "Barcelona");
         int updatedManchesterCityPos = findTeamPosition(updatedRanking, "Manchester City");
 
-        assertTrue("",
-                updatedBarcelonaPos <= initialBarcelonaPos);
+        assertTrue(updatedBarcelonaPos <= initialBarcelonaPos);
 
-        assertTrue("",
-                updatedManchesterCityPos >= initialManchesterCityPos);
+        assertTrue(updatedManchesterCityPos >= initialManchesterCityPos);
     }
 
     private int findTeamPosition(List<Team> ranking, String teamName) {

@@ -1,10 +1,9 @@
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import structures.OurPriorityQueue;
 
 import java.util.NoSuchElementException;
+import static org.junit.jupiter.api.Assertions.*;
 
-import static org.junit.Assert.*;
 
 public class PriorityQueueTest {
 
@@ -76,10 +75,10 @@ public class PriorityQueueTest {
         assertEquals(Integer.valueOf(100), pq.top());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void testInsert_Negative() {
         setUpEmptyQueue();
-        pq.insert(null);
+        assertThrows(IllegalArgumentException.class, () -> pq.insert(null));
     }
 
     @Test
@@ -98,10 +97,10 @@ public class PriorityQueueTest {
         assertEquals(2, pq.size());
     }
 
-    @Test(expected = NoSuchElementException.class)
+    @Test
     public void testExtractMax_Negative() {
         setUpEmptyQueue();
-        pq.extractMax();
+        assertThrows(NoSuchElementException.class, () -> pq.extractMax());
     }
 
     @Test
@@ -119,10 +118,10 @@ public class PriorityQueueTest {
         assertEquals(Integer.valueOf(20), pq.top());
     }
 
-    @Test(expected = NoSuchElementException.class)
+    @Test
     public void testTop_Negative() {
         setUpEmptyQueue();
-        pq.top();
+        assertThrows(NoSuchElementException.class, () -> pq.top());
     }
 
     @Test
