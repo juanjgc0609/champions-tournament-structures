@@ -9,7 +9,6 @@ public class Team implements Comparable<Team> {
     private int numberOfTitles;
     private double coefficientUEFA;
     private int points;
-    private int previousPoints;
 
     /**
      * Constructor to create a new team.
@@ -26,27 +25,8 @@ public class Team implements Comparable<Team> {
         this.coefficientUEFA = coefficientUEFA;
         this.points = 0;
     }
+    /**
 
-    /**
-     * Saves the current points of the team as the previous points.
-     *
-     * Precondition: The team must have a valid points value.
-     * Postcondition: The current points are saved as previous points.
-     */
-    public void savePreviousPoints() {
-        this.previousPoints = this.points;
-    }
-
-    /**
-     * Restores the previous points of the team.
-     *
-     * Precondition: The previous points must have been saved using savePreviousPoints().
-     * Postcondition: The team's points are restored to their previous value.
-     */
-    public void restorePreviousStats() {
-        this.points = this.previousPoints;
-    }
-    /**
      * Gets the name of the team.
      *
      * @return Name of the team

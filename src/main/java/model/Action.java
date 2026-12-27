@@ -8,24 +8,18 @@ public class Action<T>{
     private T data;
     private OurHashTable<String, ?> hashTable;
     private OurQueue<Match> matchQueue;
-    private Team localTeamBeforeMatch;
-    private Team visitorTeamBeforeMatch;
 
     public Action(String type, T data, OurHashTable<String, ?> hashTable) {
         this.type = type;
         this.data = data;
         this.hashTable = hashTable;
         this.matchQueue = null;
-        this.localTeamBeforeMatch = null;
-        this.visitorTeamBeforeMatch = null;
     }
     public Action(String type, T data, OurQueue<Match> queue) {
         this.type = type;
         this.data = data;
         this.hashTable = null;
         this.matchQueue = queue;
-        this.localTeamBeforeMatch = null;
-        this.visitorTeamBeforeMatch = null;
     }
 
 
@@ -50,9 +44,6 @@ public class Action<T>{
             OurHashTable<String, Match> matchTable = (OurHashTable<String, Match>) hashTable;
             Match match = (Match) data;
             matchTable.put(match.getKeyInfo(), match);
-
-            localTeamBeforeMatch = match.getLocalTeam();
-            visitorTeamBeforeMatch = match.getVisitorTeam();
             match.updateTeamStats();
         } else if ("ADD_MATCH_TO_QUEUE".equals(type) && data instanceof Match && matchQueue != null) {
             Match match = (Match) data;
@@ -82,18 +73,13 @@ public class Action<T>{
             OurHashTable<String, Match> matchTable = (OurHashTable<String, Match>) hashTable;
             Match match = (Match) data;
             matchTable.remove(match.getKeyInfo());
-
-            localTeamBeforeMatch.restorePreviousStats();
-            visitorTeamBeforeMatch.restorePreviousStats();
+            match.revertTeamStats();
         }  else if ("ADD_MATCH_TO_QUEUE".equals(type) && data instanceof Match && matchQueue != null) {
+            // The match added by this action is the last one in the queue: keep every other match in order.
             OurQueue<Match> tempQueue = new OurQueue<>();
-            Match removed = null;
-
             while (!matchQueue.isEmpty()) {
-                Node<Match> currentNode = matchQueue.dequeue();
-                Match current = currentNode.getData();
+                Match current = matchQueue.dequeue().getData();
                 if (matchQueue.isEmpty()) {
-                    removed = current;
                     break;
                 }
                 tempQueue.enqueue(current);

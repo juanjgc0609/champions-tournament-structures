@@ -71,14 +71,34 @@ public class Match {
      * @throws NullPointerException If either localTeam or visitorTeam is not initialized.
      */
     public void updateTeamStats() {
-        if (localGoals > visitorGoals) {
-            localTeam.setPoints(localTeam.getPoints() + 3);
-        } else if (visitorGoals > localGoals) {
-            visitorTeam.setPoints(visitorTeam.getPoints() + 3);
-        } else {
-            localTeam.setPoints(localTeam.getPoints() + 1);
-            visitorTeam.setPoints(visitorTeam.getPoints() + 1);
-        }
+        localTeam.setPoints(localTeam.getPoints() + localPoints());
+        visitorTeam.setPoints(visitorTeam.getPoints() + visitorPoints());
+    }
+
+    /**
+     * Removes the points this match awarded, so the match can be undone even after
+     * later matches changed the same teams' points.
+     *
+     * Precondition: updateTeamStats was called for this match.
+     * Postcondition: Both teams lose exactly the points this match gave them.
+     */
+    public void revertTeamStats() {
+        localTeam.setPoints(localTeam.getPoints() - localPoints());
+        visitorTeam.setPoints(visitorTeam.getPoints() - visitorPoints());
+    }
+
+    /**
+     * @return Points the local team earns from this result: 3 for a win, 1 for a draw, 0 for a loss.
+     */
+    public int localPoints() {
+        return localGoals > visitorGoals ? 3 : localGoals == visitorGoals ? 1 : 0;
+    }
+
+    /**
+     * @return Points the visitor team earns from this result: 3 for a win, 1 for a draw, 0 for a loss.
+     */
+    public int visitorPoints() {
+        return visitorGoals > localGoals ? 3 : localGoals == visitorGoals ? 1 : 0;
     }
 
 

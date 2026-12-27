@@ -232,4 +232,79 @@ public class ControllerTest {
         }
         return -1;
     }
+
+    @Test
+    public void testUndoTwoMatchesOfTheSameTeamRestoresPoints() {
+        setUpTeams();
+        Team realMadrid = controller.searchTeam("Real Madrid");
+        Team barcelona = controller.searchTeam("Barcelona");
+        Team psg = controller.searchTeam("PSG");
+
+        controller.registerMatch(realMadrid, barcelona, 2, 0, "01-04-2025");
+        controller.registerMatch(realMadrid, psg, 1, 1, "08-04-2025");
+        assertEquals(4, realMadrid.getPoints());
+
+        controller.undoAction();
+        assertEquals(3, realMadrid.getPoints());
+        assertEquals(0, psg.getPoints());
+
+        controller.undoAction();
+        assertEquals(0, realMadrid.getPoints());
+        assertEquals(0, barcelona.getPoints());
+    }
+
+    @Test
+    public void testUndoMatchKeepsPointsOfALaterMatch() {
+        setUpTeams();
+        Team realMadrid = controller.searchTeam("Real Madrid");
+        Team barcelona = controller.searchTeam("Barcelona");
+        Team psg = controller.searchTeam("PSG");
+
+        controller.registerMatch(barcelona, psg, 0, 1, "01-04-2025");
+        controller.registerMatch(realMadrid, barcelona, 0, 2, "08-04-2025");
+        controller.undoAction();
+
+        assertEquals(0, barcelona.getPoints());
+        assertEquals(3, psg.getPoints());
+        assertEquals(0, realMadrid.getPoints());
+    }
+
+    @Test
+    public void testRegisterMatchAgainstItself() {
+        setUpTeams();
+        Team realMadrid = controller.searchTeam("Real Madrid");
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.registerMatch(realMadrid, realMadrid, 1, 0, "01-04-2025"));
+    }
+
+    @Test
+    public void testRegisterMatchWithNegativeGoals() {
+        setUpTeams();
+        Team realMadrid = controller.searchTeam("Real Madrid");
+        Team barcelona = controller.searchTeam("Barcelona");
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.registerMatch(realMadrid, barcelona, -1, 0, "01-04-2025"));
+        assertEquals(0, realMadrid.getPoints());
+    }
+
+    @Test
+    public void testRegisterTeamWithBlankName() {
+        setUpEmpty();
+        assertThrows(IllegalArgumentException.class, () -> controller.registerTeam("  ", "Spain", 1, 10.0));
+        assertThrows(IllegalArgumentException.class, () -> controller.registerTeam(null, "Spain", 1, 10.0));
+    }
+
+    @Test
+    public void testRegisterTeamTrimsName() {
+        setUpEmpty();
+        controller.registerTeam("  Inter  ", "Italy", 3, 90.0);
+        assertEquals("Inter", controller.searchTeam("Inter").getName());
+        assertThrows(IllegalArgumentException.class, () -> controller.registerTeam("Inter", "Italy", 3, 90.0));
+    }
+
+    @Test
+    public void testScheduleMatchAgainstItself() {
+        setUpTeams();
+        assertThrows(IllegalArgumentException.class, () -> controller.scheduleMatch("PSG", "PSG"));
+    }
 }

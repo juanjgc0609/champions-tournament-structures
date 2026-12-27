@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Controller {
 
-    private OurHashTable<String, Team> tableTeams; // Changed from 'teams' to 'tableTeams'
+    private OurHashTable<String, Team> tableTeams;
     private OurHashTable<String, Match> matches;
     private OurQueue<Match> matchQueue;
     private OurPriorityQueue<Team> teamRanking;
@@ -32,22 +32,24 @@ public class Controller {
      * @param numberOfTitles Number of titles won by the team.
      * @param coefficientUEFA UEFA coefficient of the team.
      * @return A message indicating that the team has been successfully registered.
-     * @throws IllegalArgumentException If the team already exists, or if negative values for number of titles or coefficient are provided.
+     * @throws IllegalArgumentException If the name is blank, the team already exists, or if negative values for number of titles or coefficient are provided.
      */
     public String registerTeam(String name, String country, int numberOfTitles, double coefficientUEFA) {
-
-        Team newTeam = new Team(name, country, numberOfTitles, coefficientUEFA);
-        if (newTeam.equals(tableTeams.get(name))) {
-            throw new IllegalArgumentException("Team already exists");
-        } else {
-            if (numberOfTitles < 0 || coefficientUEFA < 0) {
-                throw new IllegalArgumentException("Please do not enter negative values");
-            } else {
-            Action<Team> action = new Action<>("insert_team", newTeam, tableTeams);
-            action.execute();
-            stackActions.push(action); // Assuming that the pile was created, necessary change in the future
-            }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Team name cannot be empty");
         }
+        String teamName = name.trim();
+        if (tableTeams.get(teamName) != null) {
+            throw new IllegalArgumentException("Team already exists");
+        }
+        if (numberOfTitles < 0 || coefficientUEFA < 0) {
+            throw new IllegalArgumentException("Please do not enter negative values");
+        }
+
+        Team newTeam = new Team(teamName, country == null ? "" : country.trim(), numberOfTitles, coefficientUEFA);
+        Action<Team> action = new Action<>("insert_team", newTeam, tableTeams);
+        action.execute();
+        stackActions.push(action);
         return "Team registered successfully";
     }
 
@@ -100,12 +102,18 @@ public class Controller {
      * @param visitorGoals Goals scored by the visitor team.
      * @param date Date of the match.
      * @return A message indicating that the match has been successfully registered.
-     * @throws IllegalArgumentException If any of the teams do not exist, or if the match is already scheduled.
+     * @throws IllegalArgumentException If any of the teams do not exist, a team plays itself, a score is negative, or the match is already registered.
      */
     public String registerMatch(Team localTeam, Team visitorTeam, int localGoals, int visitorGoals, String date) {
 
         if (localTeam == null || visitorTeam == null) {
             throw new IllegalArgumentException("One or both teams do not exist.");
+        }
+        if (localTeam.equals(visitorTeam)) {
+            throw new IllegalArgumentException("A team cannot play against itself.");
+        }
+        if (localGoals < 0 || visitorGoals < 0) {
+            throw new IllegalArgumentException("Goals cannot be negative.");
         }
 
         Match match = new Match(localTeam, visitorTeam, localGoals, visitorGoals, date);
@@ -116,9 +124,6 @@ public class Controller {
             throw new IllegalArgumentException("This match is already scheduled.");
         }
 
-
-        localTeam.savePreviousPoints();
-        visitorTeam.savePreviousPoints();
 
         Action<Match> action = new Action<>("insert_match", match, matches);
         action.execute();
@@ -146,6 +151,9 @@ public class Controller {
 
         if (local == null || visitor == null) {
             throw new IllegalArgumentException("One or both teams not found.");
+        }
+        if (local.equals(visitor)) {
+            throw new IllegalArgumentException("A team cannot play against itself.");
         }
 
 
@@ -194,14 +202,11 @@ public class Controller {
      * @return A message indicating whether the undo was successful or if there were no actions to undo.
      */
     public String undoAction() {
-        String message = "";
-        if (!stackActions.isEmpty()) {
-            Action<?> lastAction = stackActions.pop();
-            lastAction.undo();
-            return message = "Action correctly undone.";
-        } else {
-            return message = "Empty actions.";
+        if (stackActions.isEmpty()) {
+            return "Empty actions.";
         }
+        stackActions.pop().undo();
+        return "Action correctly undone.";
     }
 
 
