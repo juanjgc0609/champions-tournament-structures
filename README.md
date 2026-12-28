@@ -2,8 +2,6 @@
 
 Console application to manage a UEFA Champions League tournament, built on data structures implemented from scratch: hash table, priority queue, queue and stack.
 
-Integrative task 1 of Computación y Estructuras Discretas I, Universidad Icesi, 2025-1.
-
 **Team:** Juan José Gordillo, Jhoan Manuel Tovar, Juan Pablo Martínez.
 
 ## Features
